@@ -1,0 +1,25 @@
+name: YouTube Live Stream Easy
+
+on:
+  workflow_dispatch: # Button dabane par chalu hoga
+  schedule:
+    - cron: '0 */5 * * *' # Apne aap restart hoga
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Install FFmpeg
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg
+
+    - name: Start Live Stream
+      run: |
+        timeout 19800s ffmpeg -re -stream_loop -1 -i video.mp4 \
+          -c:v libx264 -preset ultrafast -b:v 1500k \
+          -c:a aac -b:a 128k -f flv "rtmp://://youtube.com{{ secrets.YT_STREAM_KEY }}" || true
